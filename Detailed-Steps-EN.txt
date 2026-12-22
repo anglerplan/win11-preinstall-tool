@@ -1,0 +1,125 @@
+Windows 11 Pre-install to a USB Drive - Detailed Steps (v4, with App)
+(First boot in the laptop finishes automatically. User: ABC / Password: 000000)
+
+[What changed in v3/v4]
+- Region and keyboard pages at first boot are now answered automatically
+  (region: Canada; keyboard follows the language of your ISO).
+  v2 did not answer those two pages - on some laptops it paused there;
+  just pick Canada / English (US) and click Next, the rest is still automatic.
+- Added the fallback boot file EFI\Boot\bootx64.efi: some laptops look only
+  for this file when the drive has no saved boot entry yet; without it v2
+  could show "No bootable device" on those machines.
+- Quoted ISO paths are accepted; offline / read-only disks are fixed
+  automatically before partitioning.
+- v4 adds the App: a small window with just a few choices (see step 9).
+- If a v2 run is already in progress, do not stop it - use the new version
+  starting with the next drive.
+
+[Before you start]
+- How it works: on a working PC, the Windows 11 system files are applied to
+  a hard drive attached over USB, and UEFI boot files are written to it.
+  The drive has not booted yet - the first boot happens in the target laptop
+  and finishes the setup there.
+- The target drive will be COMPLETELY ERASED. Back up anything you need first.
+- Target drive: 64 GB or larger recommended (SSD preferred).
+  The laptop must support UEFI boot.
+
+[What you need]
+1. A working Windows 10/11 PC (the "work PC").
+2. A Windows 11 ISO file (an original image from Microsoft is best).
+3. The target drive plus a USB enclosure or a USB-to-SATA adapter cable.
+4. The files in this package, kept together in one folder, names unchanged:
+   Win11Preinstall-App.ps1, Start-App.bat, Preinstall-Win11.ps1,
+   Make-Preinstall.bat, autounattend-Win11.xml.
+5. Optional: software installers (.exe / .msi) you want carried over -
+   put them in the Installers folder of this package; after pre-install
+   they will be in C:\Installers on the new system (install them yourself
+   after setup, or ask Muse to add automatic installation).
+
+[Pre-install on the work PC - using the App (recommended)]
+6. Put the target drive in the enclosure and plug it into a USB port on the
+   work PC. It should show up in Disk Management.
+7. Note the drive's size (e.g. 500 GB) so you can identify it in step 9.
+8. Double-click Start-App.bat and click "Yes" on the administrator prompt.
+   A small window opens.
+9. The window has only a few choices:
+    (1) Click Browse and select the Windows 11 ISO file - the edition list
+        is read automatically. If the ISO has only one edition it is
+        selected for you; if it has several, pick one from the list
+        (for example, Pro).
+    (2) Select the target USB drive (the list shows disk number, model
+        and size; click Refresh if it is not there).
+    (3) Tick "I understand: the selected drive will be completely erased."
+    (4) Branding option (ticked by default): adds AnglerPlan.com and
+        ListSnap.ai desktop shortcuts, a one-time welcome page, a branded
+        wallpaper and OEM info (Settings -> System -> About). Untick it
+        for a clean install with no branding.
+    (5) Click Start Pre-install, then click Yes in the confirmation box.
+10. A black progress window opens and does the work by itself (step 13).
+    When it shows DONE, you can close it, and close the App window too.
+(The old command-line method still works: double-click Make-Preinstall.bat
+and answer the text prompts - it does exactly the same job.)
+13. The script does four things automatically, 10-25 minutes depending on
+    drive and USB speed:
+    (1) Partitioning, GPT format: EFI boot partition 260 MB + MSR 16 MB
+        + system partition (all remaining space);
+    (2) Applies the Windows 11 system files to the system partition;
+    (3) Writes the UEFI boot files to the EFI partition;
+    (4) Installs the unattended file (ABC / 000000, Vancouver time zone,
+        Microsoft account skipped) and writes the settings that bypass
+        the TPM / Secure Boot / CPU / RAM checks (older laptops work too).
+14. Green text DONE means the pre-install is finished. Do not unplug the USB
+    drive during the process, and do not let the work PC go to sleep.
+
+[Put the drive into the laptop]
+15. Use "Safely Remove Hardware" (bottom-right of the work PC) to eject the
+    drive, then unplug it and take it out of the enclosure.
+    Do NOT boot this drive on the work PC first - drivers would be set up
+    for the wrong machine and the laptop may blue-screen.
+16. Shut the laptop down, unplug it, and install the pre-installed drive
+    (match the SATA or M.2 connector, secure the screw).
+17. Power on and keep tapping the BIOS key (commonly F2 / Del / F12,
+    depends on brand). Change three settings:
+    (1) Boot mode = UEFI (do NOT pick Legacy / CSM);
+    (2) Secure Boot = On (if a very old machine cannot turn it on, Off is
+        fine - the bypass is already written, it does not matter);
+    (3) SATA mode = AHCI (not RAID / IDE - the wrong setting causes a
+        blue screen or the drive is not found).
+    Save and exit (usually F10).
+18. The laptop reboots into the Windows 11 first-time setup, fully automatic:
+    region (Canada), keyboard, privacy and Microsoft account are all
+    answered for you, the administrator account ABC is created and signed in.
+19. Let it reboot once or twice by itself. When it stops at the desktop,
+    signed in as ABC, the installation is complete.
+    The password is 000000 (if asked at sign-in, type six zeros).
+20. Finish with three things:
+    (1) Connect to the internet, then Settings -> Windows Update, and let
+        all drivers and updates finish;
+    (2) Settings -> System -> Activation: activate with the laptop's own
+        licence or a genuine product key (this package contains no key);
+    (3) Check Device Manager - for any device with a yellow warning mark,
+        download the Windows 11 driver from the laptop maker's website.
+
+[Troubleshooting]
+- "No bootable device" or it goes straight into BIOS: usually the BIOS is
+  still in Legacy mode, or the EFI partition was not written properly.
+  Switch back to UEFI first; if it still fails, re-run the script on the
+  work PC.
+- Blue screen INACCESSIBLE_BOOT_DEVICE: the SATA mode is wrong - set AHCI
+  in BIOS.
+- First boot stops at "This PC doesn't meet the Windows 11 requirements":
+  the bypass did not take effect - re-run the script on the work PC (it
+  rewrites it), or ask Muse.
+- Stuck at the Microsoft account sign-in page: happens on some Home
+  editions. Disconnect the network (unplug the cable, do not join WiFi),
+  go back one step, and it will offer a local account instead; or ask
+  Muse to switch you to a Pro image.
+- To change the user name / password, or to auto-install software such as
+  Chrome after setup: ask Muse - it only needs a change to the
+  unattended file.
+
+[Notes]
+- This package has been verified at file level only, not tested on a real
+  machine. Try it on one laptop first, then use it in batches.
+- One pre-installed drive can only do its first boot in one machine.
+  For a second machine, run the pre-install again.

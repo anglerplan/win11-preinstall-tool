@@ -1,0 +1,1 @@
+Put .exe / .msi software installers here. They will be copied to C:\Installers on the new system during pre-install.
