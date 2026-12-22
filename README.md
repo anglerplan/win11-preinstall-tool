@@ -8,10 +8,11 @@ Made for refurbishers, repair shops, IT techs and anyone who rebuilds PCs in bat
 ## Why use it
 - **No USB-boot babysitting** — no installer screens, no clicking through region / keyboard / privacy pages
 - **Works on older laptops** — built-in bypass for the TPM 2.0, Secure Boot, CPU and RAM checks
-- **No Microsoft account** — creates a local administrator automatically (user `ABC`, password `000000`, change them after setup)
+- **No Microsoft account** — creates a local administrator automatically (user `ABC`, **no password** — set one later in Settings if you want one)
 - **Safe by design** — the tool only accepts USB-attached drives and asks for explicit confirmation before erasing; your internal drives are never listed
 - **Carry your tools with it** — drop .exe / .msi installers into the included `Installers` folder and they arrive in `C:\Installers` on the new system
-- **Simple window app** — three choices and one button; a detailed step-by-step guide is included
+- **Two modes in one app** — pre-install to a USB-attached drive, OR make a bootable install USB stick (boots the target PC and installs unattended onto its Disk 0)
+- **Simple window app** — pick a mode, an ISO, an edition and a drive; a detailed step-by-step guide is included
 
 ## How it works
 1. Double-click `Start-App.bat` (administrator), pick your Windows 11 ISO

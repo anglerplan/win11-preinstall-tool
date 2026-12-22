@@ -8,10 +8,11 @@ Add-Type -AssemblyName System.Drawing
 
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $core = Join-Path $root 'Preinstall-Win.ps1'
+$coreUsb = Join-Path $root 'Make-InstallUSB.ps1'
 
 $form = New-Object System.Windows.Forms.Form
 $form.Text = 'Windows 10 / 11 Pre-install (USB drive -> laptop)'
-$form.Size = New-Object System.Drawing.Size(640, 490)
+$form.Size = New-Object System.Drawing.Size(640, 530)
 $form.StartPosition = 'CenterScreen'
 $form.Font = New-Object System.Drawing.Font('Microsoft YaHei UI', 10)
 
@@ -21,63 +22,76 @@ function Add-Label($text, $x, $y) {
     $l.AutoSize = $true; $form.Controls.Add($l); return $l
 }
 
+# --- Mode selection ---
+[void](Add-Label '1. What do you want to make:' 20 14)
+$radPre = New-Object System.Windows.Forms.RadioButton
+$radPre.Text = 'Pre-install to a USB hard drive (fit the drive into the laptop afterwards)'
+$radPre.Location = New-Object System.Drawing.Point(20, 36)
+$radPre.AutoSize = $true; $radPre.Checked = $true
+$form.Controls.Add($radPre)
+$radUsb = New-Object System.Windows.Forms.RadioButton
+$radUsb.Text = 'Bootable install USB stick (boot the target PC from it; it wipes the PC Disk 0)'
+$radUsb.Location = New-Object System.Drawing.Point(330, 36)
+$radUsb.AutoSize = $true
+$form.Controls.Add($radUsb)
+
 # --- 1. ISO ---
-[void](Add-Label '1. Select the Windows 10 or 11 ISO file:' 20 18)
+[void](Add-Label '2. Select the Windows 10 or 11 ISO file:' 20 56)
 $txtIso = New-Object System.Windows.Forms.TextBox
-$txtIso.Location = New-Object System.Drawing.Point(20, 45)
+$txtIso.Location = New-Object System.Drawing.Point(20, 83)
 $txtIso.Size = New-Object System.Drawing.Size(470, 26)
 $txtIso.ReadOnly = $true
 $form.Controls.Add($txtIso)
 $btnBrowse = New-Object System.Windows.Forms.Button
 $btnBrowse.Text = 'Browse...'
-$btnBrowse.Location = New-Object System.Drawing.Point(500, 43)
+$btnBrowse.Location = New-Object System.Drawing.Point(500, 81)
 $btnBrowse.Size = New-Object System.Drawing.Size(105, 30)
 $form.Controls.Add($btnBrowse)
 
 # --- 2. Edition ---
-[void](Add-Label '2. Select edition:' 20 90)
+[void](Add-Label '3. Select edition:' 20 128)
 $cmbEdition = New-Object System.Windows.Forms.ComboBox
-$cmbEdition.Location = New-Object System.Drawing.Point(20, 117)
+$cmbEdition.Location = New-Object System.Drawing.Point(20, 155)
 $cmbEdition.Size = New-Object System.Drawing.Size(585, 26)
 $cmbEdition.DropDownStyle = 'DropDownList'
 $form.Controls.Add($cmbEdition)
 
 # --- 3. Target disk ---
-[void](Add-Label '3. Select the target USB drive (it will be ERASED):' 20 160)
+[void](Add-Label '4. Select the target USB drive (it will be ERASED):' 20 198)
 $cmbDisk = New-Object System.Windows.Forms.ComboBox
-$cmbDisk.Location = New-Object System.Drawing.Point(20, 187)
+$cmbDisk.Location = New-Object System.Drawing.Point(20, 225)
 $cmbDisk.Size = New-Object System.Drawing.Size(470, 26)
 $cmbDisk.DropDownStyle = 'DropDownList'
 $form.Controls.Add($cmbDisk)
 $btnRefresh = New-Object System.Windows.Forms.Button
 $btnRefresh.Text = 'Refresh'
-$btnRefresh.Location = New-Object System.Drawing.Point(500, 185)
+$btnRefresh.Location = New-Object System.Drawing.Point(500, 223)
 $btnRefresh.Size = New-Object System.Drawing.Size(105, 30)
 $form.Controls.Add($btnRefresh)
 
 # --- 4. Confirm + Start ---
 $chk = New-Object System.Windows.Forms.CheckBox
 $chk.Text = 'I understand: the selected drive will be completely erased.'
-$chk.Location = New-Object System.Drawing.Point(20, 235)
+$chk.Location = New-Object System.Drawing.Point(20, 273)
 $chk.AutoSize = $true
 $form.Controls.Add($chk)
 
 $chkBrand = New-Object System.Windows.Forms.CheckBox
 $chkBrand.Text = 'Add AnglerPlan.com + ListSnap.ai desktop shortcuts and welcome page (free)'
-$chkBrand.Location = New-Object System.Drawing.Point(20, 263)
+$chkBrand.Location = New-Object System.Drawing.Point(20, 301)
 $chkBrand.AutoSize = $true
 $chkBrand.Checked = $true
 $form.Controls.Add($chkBrand)
 
 $btnStart = New-Object System.Windows.Forms.Button
 $btnStart.Text = 'Start Pre-install'
-$btnStart.Location = New-Object System.Drawing.Point(20, 300)
+$btnStart.Location = New-Object System.Drawing.Point(20, 338)
 $btnStart.Size = New-Object System.Drawing.Size(585, 45)
 $btnStart.BackColor = [System.Drawing.Color]::LightGreen
 $btnStart.Enabled = $false
 $form.Controls.Add($btnStart)
 
-$lblStatus = Add-Label 'Ready.' 20 368
+$lblStatus = Add-Label 'Ready.' 20 406
 $lblStatus.ForeColor = [System.Drawing.Color]::DarkBlue
 
 # --- state check ---
@@ -159,7 +173,8 @@ $btnStart.Add_Click({
     $msg = "Target drive: $diskLabel`nEdition: $edLabel`n`nThe drive will be ERASED and pre-installed. Continue?"
     $r = [System.Windows.Forms.MessageBox]::Show($msg, 'Confirm', 'YesNo', 'Warning')
     if ($r -ne 'Yes') { return }
-    $args = "-NoProfile -ExecutionPolicy Bypass -File `"$core`" -IsoPath `"$($txtIso.Text)`" -EditionIndex $edIndex -DiskNumber $diskNum -AutoConfirm"
+    $useCore = if ($radUsb.Checked) { $coreUsb } else { $core }
+    $args = "-NoProfile -ExecutionPolicy Bypass -File `"$useCore`" -IsoPath `"$($txtIso.Text)`" -EditionIndex $edIndex -DiskNumber $diskNum -AutoConfirm"
     if (-not $chkBrand.Checked) { $args += ' -NoBranding' }
     Start-Process powershell -Verb RunAs -ArgumentList $args
     $lblStatus.Text = 'Started in a new window. Follow that window; DONE means finished. Do not unplug the drive.'

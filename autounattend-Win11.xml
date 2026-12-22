@@ -69,10 +69,7 @@
             <Name>ABC</Name>
             <DisplayName>ABC</DisplayName>
             <Group>Administrators</Group>
-            <Password>
-              <Value>000000</Value>
-              <PlainText>true</PlainText>
-            </Password>
+            <!-- No Password element: ABC is created with a BLANK password (Mark's decision 2026-12-22). -->
           </LocalAccount>
         </LocalAccounts>
       </UserAccounts>
@@ -80,10 +77,7 @@
         <Username>ABC</Username>
         <Enabled>true</Enabled>
         <LogonCount>5</LogonCount>
-        <Password>
-          <Value>000000</Value>
-          <PlainText>true</PlainText>
-        </Password>
+        <!-- Blank password: no Password element, AutoLogon signs ABC in directly. -->
       </AutoLogon>
       <TimeZone>Pacific Standard Time</TimeZone>
       <FirstLogonCommands>
