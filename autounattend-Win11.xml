@@ -14,9 +14,9 @@
       <ComputerName>ABC-PC</ComputerName>
       <TimeZone>Pacific Standard Time</TimeZone>
       <OEMInformation>
-        <Manufacturer>AnglerPlan</Manufacturer>
-        <Model>Powered by AnglerPlan &amp; ListSnap AI</Model>
-        <SupportURL>https://anglerplan.com</SupportURL>
+        <Manufacturer>ListSnap</Manufacturer>
+        <Model>Win10/11 Preinstall Tool by ListSnap</Model>
+        <SupportURL>https://listsnap.ai</SupportURL>
         <Logo>C:\Windows\System32\oobe\info\logo.bmp</Logo>
       </OEMInformation>
     </component>

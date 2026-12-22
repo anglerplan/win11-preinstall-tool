@@ -1,4 +1,6 @@
-# Win10/11 Preinstall Tool — pre-install Windows 10 or 11 to a USB drive, drop it in a laptop, done
+# Win10/11 Preinstall Tool
+
+**Publisher: ListSnap (listsnap.ai)** - a free tool. The GitHub repo is the download mirror. — pre-install Windows 10 or 11 to a USB drive, drop it in a laptop, done
 
 **Set up Windows 10 or 11 on a bare drive without sitting through Setup.** Works with both Windows 10 and Windows 11 ISOs — the tool detects which one you picked (the hardware-check bypass is applied for Windows 11 only; Windows 10 does not need it).
 Connect any hard drive or SSD over USB, pick your ISO, pick the edition, pick the drive — the tool partitions it (GPT/UEFI), applies the Windows 11 image, writes the boot files, and pre-answers the entire first-boot setup. Fit the drive into the laptop, power on, and it lands on the desktop by itself, signed in and ready.

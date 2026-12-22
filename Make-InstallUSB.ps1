@@ -166,7 +166,7 @@ if (-not $NoBranding -and (Test-Path $brand)) {
     Copy-Item (Join-Path $brand 'AnglerPlan.url') "$oem1\Users\Default\Desktop\" -Force
     Copy-Item (Join-Path $brand 'ListSnap.url') "$oem1\Users\Default\Desktop\" -Force
     New-Item -ItemType Directory -Path "$oemW\Web\Wallpaper" -Force | Out-Null
-    Copy-Item (Join-Path $brand 'wallpaper.jpg') "$oemW\Web\Wallpaper\AnglerPlan.jpg" -Force
+    Copy-Item (Join-Path $brand 'wallpaper.jpg') "$oemW\Web\Wallpaper\ListSnap.jpg" -Force
     New-Item -ItemType Directory -Path "$oemW\System32\oobe\info" -Force | Out-Null
     Copy-Item (Join-Path $brand 'logo.bmp') "$oemW\System32\oobe\info\" -Force
     Write-Host 'Branding added via $OEM$ (shortcuts, welcome page, wallpaper, OEM logo).'

@@ -150,7 +150,7 @@ if (-not $NoBranding -and (Test-Path $brand)) {
         Copy-Item (Join-Path $brand 'welcome.html') "${winLetter}:\Welcome\" -Force
         Copy-Item (Join-Path $brand 'wallpaper.jpg') "${winLetter}:\Welcome\" -Force
         # Wallpaper into the Windows wallpaper folder
-        Copy-Item (Join-Path $brand 'wallpaper.jpg') "${winLetter}:\Windows\Web\Wallpaper\AnglerPlan.jpg" -Force
+        Copy-Item (Join-Path $brand 'wallpaper.jpg') "${winLetter}:\Windows\Web\Wallpaper\ListSnap.jpg" -Force
         # OEM logo (shown in Settings > System > About)
         $oobeDir = "${winLetter}:\Windows\System32\oobe\info"
         New-Item -ItemType Directory -Path $oobeDir -Force | Out-Null
@@ -158,7 +158,7 @@ if (-not $NoBranding -and (Test-Path $brand)) {
         # Default wallpaper for new users (offline Default-profile hive)
         try {
             reg load 'HKLM\OFFDEF' "${winLetter}:\Users\Default\NTUSER.DAT" | Out-Null
-            reg add 'HKLM\OFFDEF\Control Panel\Desktop' /v Wallpaper /t REG_SZ /d 'C:\Windows\Web\Wallpaper\AnglerPlan.jpg' /f | Out-Null
+            reg add 'HKLM\OFFDEF\Control Panel\Desktop' /v Wallpaper /t REG_SZ /d 'C:\Windows\Web\Wallpaper\ListSnap.jpg' /f | Out-Null
             reg add 'HKLM\OFFDEF\Control Panel\Desktop' /v WallpaperStyle /t REG_SZ /d '10' /f | Out-Null
             reg add 'HKLM\OFFDEF\Control Panel\Desktop' /v TileWallpaper /t REG_SZ /d '0' /f | Out-Null
             reg unload 'HKLM\OFFDEF' | Out-Null

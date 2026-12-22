@@ -1,8 +1,9 @@
-Windows 10 / 11 Pre-install Tool - How to Use (v7)
+Windows 10 / 11 Pre-install Tool - How to Use (v8)
 ====================================================
 
 WHAT THIS TOOL DOES
 -------------------
+Publisher: ListSnap (listsnap.ai). Free software.
 This tool prepares Windows 10 or Windows 11 so you do NOT have to sit and
 click through the Windows setup screens. It can make TWO things:
 
