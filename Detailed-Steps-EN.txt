@@ -1,5 +1,8 @@
-Windows 11 Pre-install to a USB Drive - Detailed Steps (v4, with App)
+Windows 10 / 11 Pre-install to a USB Drive - Detailed Steps (v6, universal, with App)
 (First boot in the laptop finishes automatically. User: ABC / Password: 000000)
+Works with BOTH Windows 10 and Windows 11 ISOs - the tool detects which one you picked.
+Windows 10 needs no TPM/CPU bypass (it has no such checks); the bypass is applied for Windows 11 only.
+Everything else (partitions, unattended setup, branding option) is identical.
 
 [What changed in v3/v4]
 - Region and keyboard pages at first boot are now answered automatically

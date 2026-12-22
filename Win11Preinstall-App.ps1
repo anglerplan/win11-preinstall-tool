@@ -7,10 +7,10 @@ Add-Type -AssemblyName System.Drawing
 [System.Windows.Forms.Application]::EnableVisualStyles()
 
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
-$core = Join-Path $root 'Preinstall-Win11.ps1'
+$core = Join-Path $root 'Preinstall-Win.ps1'
 
 $form = New-Object System.Windows.Forms.Form
-$form.Text = 'Windows 11 Pre-install (USB drive -> laptop)'
+$form.Text = 'Windows 10 / 11 Pre-install (USB drive -> laptop)'
 $form.Size = New-Object System.Drawing.Size(640, 490)
 $form.StartPosition = 'CenterScreen'
 $form.Font = New-Object System.Drawing.Font('Microsoft YaHei UI', 10)
@@ -22,7 +22,7 @@ function Add-Label($text, $x, $y) {
 }
 
 # --- 1. ISO ---
-[void](Add-Label '1. Select the Windows 11 ISO file:' 20 18)
+[void](Add-Label '1. Select the Windows 10 or 11 ISO file:' 20 18)
 $txtIso = New-Object System.Windows.Forms.TextBox
 $txtIso.Location = New-Object System.Drawing.Point(20, 45)
 $txtIso.Size = New-Object System.Drawing.Size(470, 26)
@@ -113,7 +113,7 @@ $script:editionMap = @{}
 $btnBrowse.Add_Click({
     $dlg = New-Object System.Windows.Forms.OpenFileDialog
     $dlg.Filter = 'ISO files (*.iso)|*.iso'
-    $dlg.Title = 'Select Windows 11 ISO'
+    $dlg.Title = 'Select Windows 10 or 11 ISO'
     if ($dlg.ShowDialog() -ne 'OK') { return }
     $txtIso.Text = $dlg.FileName
     $cmbEdition.Items.Clear(); $script:editionMap = @{}
@@ -133,6 +133,10 @@ $btnBrowse.Add_Click({
         }
         Dismount-DiskImage -ImagePath $dlg.FileName | Out-Null
         if ($cmbEdition.Items.Count -eq 0) { throw 'No editions found in this ISO.' }
+        $osGuess = ''
+        if ($cmbEdition.Items[0].ToString() -match 'Windows 10') { $osGuess = 'Windows 10' }
+        elseif ($cmbEdition.Items[0].ToString() -match 'Windows 11') { $osGuess = 'Windows 11' }
+        if ($osGuess -ne '') { $lblStatus.Text = "Detected: $osGuess ISO." }
         if ($cmbEdition.Items.Count -eq 1) {
             $cmbEdition.SelectedIndex = 0
             $lblStatus.Text = 'This ISO has only one edition - auto-selected.'

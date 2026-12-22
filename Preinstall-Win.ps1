@@ -1,5 +1,5 @@
 # Preinstall-Win11.ps1
-# Pre-installs Windows 11 onto a USB-attached hard drive / SSD.
+# Pre-installs Windows 10 OR Windows 11 onto a USB-attached hard drive / SSD (auto-detected from the ISO).
 # After it finishes: take the drive OUT, fit it into the target laptop, power on.
 # First boot on the laptop finishes setup unattended: user ABC / password 000000.
 #
@@ -55,6 +55,9 @@ $imgInfo = dism /Get-WimInfo /WimFile:$wim /Index:$EditionIndex | Out-String
 $imgLang = 'en-US'
 if ($imgInfo -match 'Languages\s*:\s*([a-z]{2,3}-[A-Z]{2})') { $imgLang = $Matches[1] }
 Write-Host "Image language: $imgLang (region will be set to Canada, keyboard to $imgLang)"
+$isWin11 = $imgInfo -match 'Windows 11'
+$osName = if ($isWin11) { 'Windows 11' } elseif ($imgInfo -match 'Windows 10') { 'Windows 10' } else { 'Windows (edition name not recognised; treating as Windows 11)' }
+Write-Host "Detected OS: $osName"
 
 # --- 4. Pick target USB disk (USB bus only) ---
 Write-Host "`nUSB-attached disks:"
@@ -69,7 +72,7 @@ if ($DiskNumber -ge 0) {
 }
 $disk = Get-Disk -Number $diskNum
 if ($disk.BusType -ne 'USB') { Write-Host "Disk $diskNum is NOT a USB disk. Stopped for safety." -ForegroundColor Red; pause; exit 1 }
-if ($disk.Size -lt 60GB) { Write-Host 'Warning: this disk is under 60 GB. Windows 11 wants 64 GB or more.' -ForegroundColor Yellow }
+if ($disk.Size -lt 60GB) { Write-Host 'Warning: this disk is under 60 GB. Windows 10/11 wants 64 GB or more.' -ForegroundColor Yellow }
 if ($AutoConfirm) {
     Write-Host "Erase confirmed in the app for Disk $diskNum ($($disk.FriendlyName)). Continuing."
 } else {
@@ -98,7 +101,7 @@ $winLetter = ($win | Get-Volume).DriveLetter
 Write-Host "EFI = ${efiLetter}:   Windows = ${winLetter}:"
 
 # --- 6. Apply the image ---
-Write-Host "`nApplying Windows 11 image (10-25 minutes, do not unplug)..."
+Write-Host "`nApplying $osName image (10-25 minutes, do not unplug)..."
 dism /Apply-Image /ImageFile:$wim /Index:$EditionIndex /ApplyDir:${winLetter}:\
 if ($LASTEXITCODE -ne 0) { Write-Host 'DISM apply failed.' -ForegroundColor Red; pause; exit 1 }
 
@@ -114,6 +117,9 @@ Copy-Item "${efiLetter}:\EFI\Microsoft\Boot\bootmgfw.efi" "${efiLetter}:\EFI\Boo
 New-Item -ItemType Directory -Path "${winLetter}:\Windows\Panther" -Force | Out-Null
 $unattend = (Get-Content (Join-Path $root 'autounattend-Win11.xml') -Raw) -replace 'en-US', $imgLang
 Set-Content "${winLetter}:\Windows\Panther\Unattend.xml" $unattend -Encoding UTF8
+if (-not $isWin11) {
+    Write-Host 'Windows 10 detected - no hardware-check bypass needed, skipped.'
+} else {
 try {
     reg load 'HKLM\OFFSYS' "${winLetter}:\Windows\System32\config\SYSTEM" | Out-Null
     reg add 'HKLM\OFFSYS\Setup\LabConfig' /v BypassTPMCheck        /t REG_DWORD /d 1 /f | Out-Null
@@ -126,6 +132,7 @@ try {
 } catch {
     reg unload 'HKLM\OFFSYS' 2>$null | Out-Null
     Write-Host 'Note: offline registry bypass skipped; the unattended file also carries it.' -ForegroundColor Yellow
+}
 }
 
 # --- 8b. Branding: desktop shortcuts, welcome page, wallpaper, OEM info ---
